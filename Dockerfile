@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y \
 # Installation de Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Configuration du répertoire de travail
+# Répertoire de travail
 WORKDIR /var/www/html
 
 # Copie du projet
@@ -32,7 +32,7 @@ RUN composer install \
     --optimize-autoloader \
     --no-scripts
 
-# Configuration des permissions
+# Permissions Symfony
 RUN chown -R www-data:www-data var \
     && chmod -R 775 var
 
@@ -42,6 +42,12 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
     /etc/apache2/sites-available/000-default.conf \
     /etc/apache2/apache2.conf
+
+# Autoriser les fichiers .htaccess
+RUN printf '<Directory ${APACHE_DOCUMENT_ROOT}>\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>\n' >> /etc/apache2/apache2.conf
 
 EXPOSE 80
 
