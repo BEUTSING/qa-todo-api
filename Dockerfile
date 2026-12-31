@@ -43,10 +43,11 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
     /etc/apache2/sites-available/000-default.conf \
     /etc/apache2/apache2.conf
 
-# Autoriser les fichiers .htaccess
+# Configuration des routes Symfony avec Apache
 RUN printf '<Directory ${APACHE_DOCUMENT_ROOT}>\n\
-    AllowOverride All\n\
+    AllowOverride None\n\
     Require all granted\n\
+    FallbackResource /index.php\n\
 </Directory>\n' >> /etc/apache2/apache2.conf
 
 EXPOSE 80
